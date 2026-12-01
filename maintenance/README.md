@@ -26,6 +26,7 @@ helm install maintenance . \
 - **Dockerfile**: Alpine-based nginx container (~5MB)
 - **nginx.conf**: Web server configuration with health check endpoint
 - **index.html**: Responsive maintenance page
+- **paused.html**: Responsive "Energy Savings Program paused" page (served at `/paused.html`)
 
 ## Features
 

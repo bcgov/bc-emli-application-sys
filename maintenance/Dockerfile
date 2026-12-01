@@ -14,6 +14,9 @@ COPY nginx.conf /etc/nginx/conf.d/default.conf
 # Copy maintenance page
 COPY index.html /usr/share/nginx/html/
 
+# Copy program paused page (served at /paused.html)
+COPY paused.html /usr/share/nginx/html/
+
 # Expose port 8080 (non-privileged port)
 EXPOSE 8080
 

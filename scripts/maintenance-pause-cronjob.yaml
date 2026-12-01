@@ -1,0 +1,102 @@
+# One-time CronJob that switches traffic to the maintenance pod (paused page)
+# at midnight Pacific (BC) on 2026-12-01.
+#
+# Prerequisites (run before applying this file, in the target namespace):
+#   1. Maintenance image with paused.html is built and the maintenance deployment is rolled out.
+#   2. Toggle script is stored as a ConfigMap:
+#        oc create configmap maintenance-toggle-script \
+#          --from-file=toggle-maintenance.sh=scripts/toggle-maintenance.sh -n e3c3c4-prod
+#
+# Apply:    oc apply -f scripts/maintenance-pause-cronjob.yaml -n e3c3c4-prod
+# Verify:   oc get cronjob maintenance-pause-activate -n e3c3c4-prod
+# Remove:   oc delete -f scripts/maintenance-pause-cronjob.yaml -n e3c3c4-prod
+#           (delete it after it runs so it does not fire again on 2026-12-01 of any later year)
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: maintenance-pause-activate
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: maintenance-pause-activate
+rules:
+  - apiGroups: ['route.openshift.io']
+    resources: ['routes']
+    verbs: ['get', 'list', 'patch']
+  - apiGroups: ['']
+    resources: ['configmaps']
+    verbs: ['get', 'list', 'create', 'patch', 'update']
+  - apiGroups: ['apps']
+    resources: ['deployments']
+    verbs: ['get', 'list', 'patch']
+  - apiGroups: ['']
+    resources: ['pods']
+    verbs: ['get', 'list']
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: maintenance-pause-activate
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: maintenance-pause-activate
+subjects:
+  - kind: ServiceAccount
+    name: maintenance-pause-activate
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: maintenance-pause-activate
+spec:
+  # 00:00 on 1 December in BC time. BC is on permanent Pacific time (UTC-7) since 2026-11-01,
+  # so this is 07:00 UTC. Do not use America/Los_Angeles: it still shifts to UTC-8 in winter.
+  schedule: '0 0 1 12 *'
+  timeZone: 'America/Vancouver'
+  # Still start if the controller was briefly down, but not hours late.
+  startingDeadlineSeconds: 3600
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 2
+      template:
+        spec:
+          serviceAccountName: maintenance-pause-activate
+          restartPolicy: Never
+          containers:
+            - name: activate-pause
+              image: quay.io/openshift/origin-cli:latest
+              imagePullPolicy: IfNotPresent
+              env:
+                - name: NAMESPACE
+                  value: e3c3c4-prod
+              # The script asks "Continue? (yes/no)"; piping "yes" answers it non-interactively.
+              command: ['/bin/bash', '-c']
+              args:
+                - echo yes | bash /scripts/toggle-maintenance.sh enable
+              volumeMounts:
+                - name: toggle-script
+                  mountPath: /scripts
+                  readOnly: true
+              resources:
+                requests:
+                  cpu: 50m
+                  memory: 64Mi
+                limits:
+                  cpu: 200m
+                  memory: 128Mi
+              securityContext:
+                allowPrivilegeEscalation: false
+                capabilities:
+                  drop: ['ALL']
+                seccompProfile:
+                  type: RuntimeDefault
+          volumes:
+            - name: toggle-script
+              configMap:
+                name: maintenance-toggle-script
+                defaultMode: 0755

@@ -63,10 +63,13 @@ check_prerequisites() {
 
     resolve_namespace
 
-    # Check namespace
+    # Check namespace. Namespaces are cluster-scoped, so namespace-scoped service accounts
+    # (e.g. the maintenance CronJob) may be denied; fall back to a namespace-scoped request.
     if ! oc get namespace "$NAMESPACE" &> /dev/null; then
-        print_error "Namespace '$NAMESPACE' not found or not accessible."
-        exit 1
+        if ! oc get pods -n "$NAMESPACE" &> /dev/null; then
+            print_error "Namespace '$NAMESPACE' not found or not accessible."
+            exit 1
+        fi
     fi
 
     print_success "Prerequisites check passed"
