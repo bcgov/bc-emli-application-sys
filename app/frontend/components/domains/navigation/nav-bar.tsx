@@ -312,7 +312,7 @@ export const NavBar = observer(function NavBar() {
                       >
                         {t('site.support.getSupport')}
                       </RouterLinkButton>
-                      <RouterLinkButton
+                      {/* <RouterLinkButton
                         fontSize={{ base: 'lg', lg: 'xl' }}
                         variant="tertiary"
                         color="greys.anotherGrey"
@@ -320,7 +320,7 @@ export const NavBar = observer(function NavBar() {
                         aria-current={path === loginPath ? 'page' : undefined}
                       >
                         {t('auth.login')}
-                      </RouterLinkButton>
+                      </RouterLinkButton> */}
                     </Hide>
                   )}
 
