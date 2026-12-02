@@ -1,5 +1,5 @@
 import { Box, Container, Flex, Heading, Hide, Link, ListItem, Show, Text, UnorderedList } from '@chakra-ui/react';
-import { ArrowSquareOut, CaretRight } from '@phosphor-icons/react';
+import { ArrowSquareOut } from '@phosphor-icons/react';
 import i18next from 'i18next';
 import { observer } from 'mobx-react-lite';
 import React, { useCallback } from 'react';
@@ -7,9 +7,8 @@ import { useTranslation } from 'react-i18next';
 import { Link as RouterLink } from 'react-router-dom';
 import { useMst } from '../../../setup/root';
 import { colors } from '../../../styles/theme/foundations/colors';
-import { RouterLinkButton } from '../../shared/navigation/router-link-button';
-import { DescriptionPart } from '../../../types/types';
 import { EDescriptionPartType } from '../../../types/enums';
+import { DescriptionPart } from '../../../types/types';
 
 export const LandingScreen = observer(() => {
   const { t } = useTranslation();
@@ -197,10 +196,7 @@ export const LandingScreen = observer(() => {
               gap="24px"
               color="greys.white"
               w={{ base: 'full', lg: '533px' }}
-              h={{ base: 'auto', lg: '418px' }}
               maxW={{ base: '366px', md: '600px', lg: '533px' }}
-              minH={{ base: 'auto', md: '418px' }}
-              justifyContent={{ base: 'flex-start', md: 'space-between' }}
             >
               <Flex direction="column" gap="24px" w={{ base: 'full', md: '469px' }} mx="auto">
                 <Heading as="h2" id="apply-title" fontSize="24px" fontWeight="700" lineHeight="36px">
@@ -211,7 +207,7 @@ export const LandingScreen = observer(() => {
                     <ListItem key={step}>{step}</ListItem>
                   ))}
                 </UnorderedList>
-                <RouterLinkButton
+                {/* <RouterLinkButton
                   to={currentUser ? '/profile' : '/check-eligible'}
                   variant="primaryInverse"
                   icon={<CaretRight size={16} />}
@@ -223,9 +219,9 @@ export const LandingScreen = observer(() => {
                   _focus={{ outline: '2px solid', outlineColor: 'greys.white', outlineOffset: '2px' }}
                 >
                   {t('landing.getStarted')}
-                </RouterLinkButton>
+                </RouterLinkButton> */}
               </Flex>
-              <Flex
+              {/* <Flex
                 direction="column"
                 w={{ base: 'full', md: '469px' }}
                 mx="auto"
@@ -244,7 +240,7 @@ export const LandingScreen = observer(() => {
                 >
                   {t('landing.loginToCheck')}
                 </Link>
-              </Flex>
+              </Flex> */}
             </Flex>
           </Flex>
         </Flex>
