@@ -51,9 +51,9 @@ kind: CronJob
 metadata:
   name: maintenance-pause-activate
 spec:
-  # 00:00 on 1 December in BC time. BC is on permanent Pacific time (UTC-7) since 2026-11-01,
+  # 13:00 on 1 December in BC time. BC is on permanent Pacific time (UTC-7) since 2026-11-01,
   # so this is 07:00 UTC. Do not use America/Los_Angeles: it still shifts to UTC-8 in winter.
-  schedule: '0 0 1 12 *'
+  schedule: '0 13 1 12 *'
   timeZone: 'America/Vancouver'
   # Still start if the controller was briefly down, but not hours late.
   startingDeadlineSeconds: 3600
