@@ -396,6 +396,12 @@ const options = {
             'Get approved and start your upgrades!',
           ],
 
+          pauseHeading: 'The Energy Savings Program is paused and is not currently accepting new applications.',
+          pauseDetails: [
+            'If you received an Eligibility Code and Opportunities Report before <b>December 1, 2026</b>, you must install eligible upgrades before your eligibility code expires or <b>January 15, 2027</b>, whichever comes first.',
+            'Rebate applications must be submitted by program registered contractors no later than <b>January 31, 2027</b>.',
+          ],
+
           // Call to action
           getStarted: 'Get started',
 
