@@ -3,7 +3,7 @@ import { ArrowSquareOut } from '@phosphor-icons/react';
 import i18next from 'i18next';
 import { observer } from 'mobx-react-lite';
 import React, { useCallback } from 'react';
-import { useTranslation } from 'react-i18next';
+import { Trans, useTranslation } from 'react-i18next';
 import { Link as RouterLink } from 'react-router-dom';
 import { useMst } from '../../../setup/root';
 import { colors } from '../../../styles/theme/foundations/colors';
@@ -17,7 +17,8 @@ export const LandingScreen = observer(() => {
 
   const whoFor = i18next.t('landing.whoFor', { returnObjects: true }) as string[];
   const applyNeeds = i18next.t('landing.applyNeeds', { returnObjects: true }) as DescriptionPart[][];
-  const applicationSteps = i18next.t('landing.applicationSteps', { returnObjects: true }) as string[];
+  //const applicationSteps = i18next.t('landing.applicationSteps', { returnObjects: true }) as string[];
+  const pauseDetails = i18next.t('landing.pauseDetails', { returnObjects: true }) as string[];
 
   const returnItem = useCallback((descriptionParts: Array<DescriptionPart>) => {
     const itemToReturn = descriptionParts.map((part, index) =>
@@ -190,21 +191,30 @@ export const LandingScreen = observer(() => {
               as="section"
               aria-labelledby="apply-title"
               direction="column"
-              bg="theme.blueAlt"
+              bg="theme.orangeLight02"
               borderRadius="8px"
               p="32px"
               gap="24px"
-              color="greys.white"
+              color="greys.black"
               w={{ base: 'full', lg: '533px' }}
               maxW={{ base: '366px', md: '600px', lg: '533px' }}
             >
-              <Flex direction="column" gap="24px" w={{ base: 'full', md: '469px' }} mx="auto">
-                <Heading as="h2" id="apply-title" fontSize="24px" fontWeight="700" lineHeight="36px">
-                  {t('landing.applyForEnergySaving')}
+              <Flex direction="column" w={{ base: 'full', md: '469px' }} mx="auto">
+                <Heading
+                  as="h2"
+                  color="theme.blueAlt"
+                  id="apply-title"
+                  fontSize="24px"
+                  fontWeight="700"
+                  lineHeight="36px"
+                >
+                  {t('landing.pauseHeading')}
                 </Heading>
                 <UnorderedList spacing={2} fontSize="16px" lineHeight="27px">
-                  {applicationSteps.map((step) => (
-                    <ListItem key={step}>{step}</ListItem>
+                  {pauseDetails.map((step, index) => (
+                    <ListItem key={step}>
+                      <Trans i18nKey={`landing.pauseDetails.${index}`} components={{ b: <strong /> }} />
+                    </ListItem>
                   ))}
                 </UnorderedList>
                 {/* <RouterLinkButton
