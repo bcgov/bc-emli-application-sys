@@ -247,18 +247,17 @@ crunchy-postgres:
         cpu: 10m
         memory: 32Mi
 
-  # pgBackRest configuration - DEV minimal footprint (no automated backups)
+  # Regular full backups allow pgBackRest to expire old archived WAL.
   pgBackRest:
     image:
 
-    retention: '1' # Minimal retention for DEV
-    retentionFullType: time
+    retention: '2' # Keep the latest two full backups and their required WAL
+    retentionFullType: count
 
     repos:
       schedules:
-        # DEV: no scheduled backups; reseed workflow is primary
-        full: '0 0 1 1 *' # once per year (effectively disabled for day-to-day DEV)
-        incremental: '0 0 1 1 *' # once per year (effectively disabled for day-to-day DEV)
+        full: '0 8 * * *' # Nightly at 08:00 UTC
+        incremental: null # Full backups are sufficient for this small DEV database
 
       volume:
         accessModes: 'ReadWriteOnce'

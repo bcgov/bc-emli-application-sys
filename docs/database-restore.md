@@ -10,6 +10,54 @@ This guide describes how to copy and validate `pgBackRest` backups locally, and 
 - Appropriate permissions to run PostgreSQL and `pgBackRest` commands.
 - The target database service should be stopped before restoring.
 
+## DEV recovery when backup and database volumes fill
+
+WAL archiving continues even when scheduled backups are disabled. Without regular
+full backups, pgBackRest must retain old WAL needed by the last backup. If the
+repository fills, archiving fails and PostgreSQL retains WAL locally until its
+data volumes also fill. `max_wal_size` does not cap unarchived WAL.
+
+GOLD DEV (`e3c3c4-dev`) runs full backups nightly at 08:00 UTC and retains the
+latest two full backups and their required WAL. Database PVCs remain 2 GiB each
+and the repository remains 1 GiB. Successful backups are necessary for expiration;
+check backup failures and volume usage rather than assuming retention guarantees
+a fixed disk usage.
+
+For an existing disk-full incident:
+
+1. Inspect `df`, directory sizes, PostgreSQL logs, and `pgbackrest --stanza=db info`
+   on the database and repository pods. Distinguish database files, WAL, and logs.
+2. Preview managed expiration on the repository host:
+
+   ```bash
+   oc -n e3c3c4-dev exec hesp-crunchydb-repo-host-0 -c pgbackrest -- \
+     pgbackrest --stanza=db --repo=1 --repo1-retention-full=1 \
+     --repo1-retention-full-type=count --dry-run --log-level-console=info expire
+   ```
+
+   This emergency override keeps only the newest full backup. Obtain approval for
+   the recovery points being removed before rerunning without `--dry-run`.
+   Expiration cannot free WAL still required by the newest backup.
+
+3. If PostgreSQL still lacks startup space, preserve diagnostic logs externally
+   and obtain approval before truncating only the identified diagnostic logs.
+   Never manually delete PostgreSQL WAL or use `pg_resetwal` to reclaim space.
+4. Let Patroni recover PostgreSQL. Verify archiving succeeds, the replica catches
+   up, and PostgreSQL recycles WAL. Once archiving has drained, a `CHECKPOINT` on
+   the primary can make eligible WAL recyclable sooner. On a standby,
+   `CHECKPOINT` requests a recovery restartpoint; recycling may need to wait until
+   a newer checkpoint record has been replayed.
+   If the primary cannot stay running but a replica has caught up, verify its
+   replay LSN and timeline against the primary's recovery boundary and obtain
+   approval for a Patroni-managed failover. Do not force promotion of a lagging
+   replica or remove WAL to make room.
+5. Confirm the primary has free space for additional WAL before taking a new full
+   backup: starting a backup can require another WAL segment and checkpoint.
+   Take the backup through the operator, verify it completes, and verify
+   scheduled backups and count-based retention in the live PostgresCluster.
+   Two new successful full backups allow the old remaining backup and its long
+   WAL history to expire under the normal two-backup policy.
+
 ## Install pgBackRest on Ubuntu/Debian
 
 ```bash
